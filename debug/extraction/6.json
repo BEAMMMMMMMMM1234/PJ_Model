@@ -1,0 +1,14 @@
+{
+  "document_type": "Unknown",
+  "structured_data_before_validation": {},
+  "evidence": {
+    "field_sources": {},
+    "ocr_evidence": {
+      "raw_text": "",
+      "texts": [],
+      "boxes": [],
+      "attempts": []
+    }
+  },
+  "unmapped_texts": []
+}

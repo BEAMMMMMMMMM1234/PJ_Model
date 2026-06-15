@@ -1,0 +1,22 @@
+[
+  {
+    "box_index": 1,
+    "coordinates": {
+      "x1": 123,
+      "y1": 797,
+      "x2": 980,
+      "y2": 1036
+    },
+    "processed_coordinates": {
+      "x1": 123,
+      "y1": 797,
+      "x2": 980,
+      "y2": 1036
+    },
+    "confidence": 0.8440021276473999,
+    "ocr_text": "",
+    "ocr_confidence": 0.0,
+    "source_variant": "rec_only_fallback",
+    "crop_path": "debug/crops/6_box_1.jpg"
+  }
+]

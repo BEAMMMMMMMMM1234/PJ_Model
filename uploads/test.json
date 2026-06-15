@@ -1,0 +1,6 @@
+{
+  "status": "failed",
+  "document_type": "Unknown",
+  "structured_data": {},
+  "error": "Document type could not be determined from OCR keyword score"
+}

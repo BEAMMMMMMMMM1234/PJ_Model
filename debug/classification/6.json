@@ -1,0 +1,8 @@
+{
+  "document_type": "Unknown",
+  "medicine_score": 0,
+  "appointment_score": 0,
+  "medicine_hits": [],
+  "appointment_hits": [],
+  "method": "ocr_keyword_score"
+}

@@ -1,0 +1,26 @@
+{
+  "image_name": "6.jpg",
+  "yolo": {
+    "box_count": 1
+  },
+  "ocr": {
+    "text_count": 0,
+    "sample_texts": []
+  },
+  "classification": {
+    "document_type": "Unknown",
+    "medicine_score": 0,
+    "appointment_score": 0
+  },
+  "extraction": {
+    "filled_fields": [],
+    "missing_fields": [],
+    "source": "final_output"
+  },
+  "diagnosis": [
+    "OCR_EMPTY",
+    "CLASSIFICATION_FAILED"
+  ],
+  "primary_stage": "OCR",
+  "next_action": "ตรวจ crop image และปรับ preprocessing / OCR parser"
+}
