@@ -16,6 +16,33 @@ DATE_PATTERNS = [
     r"\b\d{1,2}\s+(?:มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s+\d{4}\b",
 ]
 TIME_PATTERN = re.compile(r"\b\d{1,2}:\d{2}(?:-\d{1,2}:\d{2})?\b")
+DOCTOR_KEYWORDS = ["นพ.", "พญ.", "นายแพทย์", "แพทย์หญิง", "Dr.", "Doctor"]
+DOCTOR_BLACKLIST = [
+    "ปฏิบัติตัว",
+    "พบแพทย์",
+    "หมายเหตุ",
+    "เวลา",
+    "นัด",
+    "ติดตามอาการ",
+    "เตรียมตัว",
+    "ตรวจ",
+    "เจาะเลือด",
+]
+PREPARATION_KEYWORDS = [
+    "สิ่งที่ต้องปฏิบัติตัวก่อนพบแพทย์",
+    "การเตรียมตัว",
+    "เตรียมตัว",
+    "งดน้ำ",
+    "งดอาหาร",
+]
+APPOINTMENT_REASON_KEYWORDS = [
+    "หมายเหตุ",
+    "นัดติดตาม",
+    "Follow up",
+    "Diagnosis",
+    "Case",
+    "ติดตามอาการ",
+]
 
 
 def _find_first_regex(lines: list[str], patterns: list[str]) -> str:
@@ -45,6 +72,45 @@ def _find_first_keyword_line(lines: list[str], keywords: list[str]) -> tuple[str
     return "", ""
 
 
+def _line_has_any(line: str, keywords: list[str]) -> bool:
+    return any(keyword in line for keyword in keywords)
+
+
+def _extract_doctor_name(lines: list[str]) -> tuple[str, str]:
+    for line in lines:
+        if _line_has_any(line, DOCTOR_BLACKLIST):
+            continue
+        for keyword in DOCTOR_KEYWORDS:
+            if keyword in line:
+                candidate = line.strip()
+                if candidate == keyword:
+                    continue
+                return candidate, line
+    return "ไม่พบ", ""
+
+
+def _extract_preparation_instruction(lines: list[str]) -> tuple[str, str]:
+    for line in lines:
+        if _line_has_any(line, PREPARATION_KEYWORDS):
+            return line.strip(), line
+    return "", ""
+
+
+def _extract_appointment_reason(lines: list[str]) -> tuple[str, str]:
+    for line in lines:
+        if not _line_has_any(line, APPOINTMENT_REASON_KEYWORDS):
+            continue
+        reason = line.strip()
+        reason = re.sub(r"^หมายเหตุ\s*[:：]?\s*", "", reason)
+        reason = re.sub(r"^นัดติดตามอาการ\s*", "ติดตามอาการ ", reason)
+        reason = re.sub(r"^นัดติดตาม\s*", "ติดตาม ", reason)
+        reason = re.sub(r"^นัด\s*", "", reason)
+        reason = re.sub(r"\s+", " ", reason).strip()
+        if reason:
+            return reason, line
+    return "", ""
+
+
 def _collect_unmapped_texts(lines: list[str], used_lines: set[str]) -> list[str]:
     return [line for line in unique_preserve_order(lines) if line not in used_lines]
 
@@ -66,7 +132,7 @@ def extract_appointment_fields(ocr_bundle: dict[str, Any]) -> dict:
     if hospital_source:
         used_lines.add(hospital_source)
 
-    doctor_name, doctor_source = _find_first_keyword_line(lines, ["นพ.", "พญ.", "แพทย์"])
+    doctor_name, doctor_source = _extract_doctor_name(lines)
     if doctor_source:
         used_lines.add(doctor_source)
 
@@ -74,7 +140,7 @@ def extract_appointment_fields(ocr_bundle: dict[str, Any]) -> dict:
     if examination_source:
         used_lines.add(examination_source)
 
-    preparation_instruction, preparation_source = _find_first_keyword_line(lines, ["งดน้ำ", "งดอาหาร", "เตรียมตัว"])
+    preparation_instruction, preparation_source = _extract_preparation_instruction(lines)
     if preparation_source:
         used_lines.add(preparation_source)
 
@@ -82,7 +148,7 @@ def extract_appointment_fields(ocr_bundle: dict[str, Any]) -> dict:
     if other_lab_source:
         used_lines.add(other_lab_source)
 
-    appointment_reason, appointment_reason_source = _find_first_keyword_line(lines, ["ติดตามอาการ", "พบแพทย์", "ตรวจ"])
+    appointment_reason, appointment_reason_source = _extract_appointment_reason(lines)
     if appointment_reason_source:
         used_lines.add(appointment_reason_source)
 

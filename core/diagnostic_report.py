@@ -23,6 +23,13 @@ def _is_filled(value: Any) -> bool:
     return bool(text) and text != "ไม่พบ"
 
 
+def _first_present_key(*mappings: dict[str, Any], key: str, default: Any = None) -> Any:
+    for mapping in mappings:
+        if isinstance(mapping, dict) and key in mapping:
+            return mapping[key]
+    return default
+
+
 def _field_names(document_type: str) -> list[str]:
     if document_type == "MedicationLabel":
         return [
@@ -88,14 +95,39 @@ def build_diagnostic_report(
     extraction = read_json_debug(paths["extraction"]) or {}
     final_output = read_json_debug(paths["final_output"]) or {}
     runtime_summary = runtime_summary or {}
+    missing = object()
 
     image_name = Path(image_path).name
-    box_count = len(ocr_debug.get("yolo_boxes", []) or []) or int(runtime_summary.get("box_count", 0) or 0)
-    text_count = int(ocr_debug.get("text_count", 0) or 0) or int(runtime_summary.get("text_count", 0) or 0)
-    sample_texts = list(ocr_debug.get("sample_texts", []) or [])[:10] or list(runtime_summary.get("sample_texts", []) or [])[:10]
-    document_type = classification.get("document_type") or runtime_summary.get("document_type") or final_output.get("document_type") or "Unknown"
-    extraction_structured_data = extraction.get("structured_data_before_validation") or runtime_summary.get("structured_data_before_validation") or {}
-    structured_data = extraction_structured_data or final_output.get("structured_data", {}) or {}
+    if "box_count" in ocr_debug:
+        box_count = int(ocr_debug.get("box_count", 0) or 0)
+    elif "yolo_boxes" in ocr_debug:
+        box_count = len(ocr_debug.get("yolo_boxes", []))
+    else:
+        box_count = int(_first_present_key(runtime_summary, key="box_count", default=0) or 0)
+
+    if "text_count" in ocr_debug:
+        text_count = int(ocr_debug.get("text_count", 0) or 0)
+    else:
+        text_count = int(_first_present_key(runtime_summary, key="text_count", default=0) or 0)
+
+    if "sample_texts" in ocr_debug:
+        sample_texts = list(ocr_debug.get("sample_texts", []))[:10]
+    else:
+        sample_texts = list(_first_present_key(runtime_summary, key="sample_texts", default=[]) or [])[:10]
+
+    document_type = _first_present_key(classification, runtime_summary, final_output, key="document_type", default="Unknown")
+    extraction_structured_data = _first_present_key(
+        extraction,
+        runtime_summary,
+        final_output,
+        key="structured_data_before_validation",
+        default=missing,
+    )
+    structured_data = (
+        extraction_structured_data
+        if extraction_structured_data is not missing
+        else final_output.get("structured_data", {})
+    )
     field_names = _field_names(document_type)
     filled_fields = [field for field in field_names if _is_filled(structured_data.get(field))]
     missing_fields = [field for field in field_names if field not in filled_fields]
@@ -123,8 +155,8 @@ def build_diagnostic_report(
         },
         "classification": {
             "document_type": document_type,
-            "medicine_score": int(classification.get("medicine_score", 0) or runtime_summary.get("medicine_score", 0) or 0),
-            "appointment_score": int(classification.get("appointment_score", 0) or runtime_summary.get("appointment_score", 0) or 0),
+            "medicine_score": int(_first_present_key(classification, runtime_summary, key="medicine_score", default=0) or 0),
+            "appointment_score": int(_first_present_key(classification, runtime_summary, key="appointment_score", default=0) or 0),
         },
         "extraction": {
             "filled_fields": filled_fields,

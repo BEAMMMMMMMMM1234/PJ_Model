@@ -1,6 +1,15 @@
 {
-  "status": "error",
-  "document_type": "Unknown",
-  "structured_data": {},
-  "error": "ไม่สามารถอ่านข้อความจากภาพได้"
+  "status": "success",
+  "document_type": "MedicationLabel",
+  "structured_data": {
+    "medicine_name": "ไม่พบ",
+    "dose": "ไม่พบ",
+    "usage_instruction": "รับประทานครั้งละ 2 เม็ด",
+    "frequency": "ไม่พบ",
+    "meal_timing": "วันบละ 2 ครัง หลังอาหาร เช้า เย็น",
+    "time_of_day": "เช้า",
+    "warning": "ไม่พบ",
+    "storage_instruction": "ไม่พบ"
+  },
+  "error": null
 }

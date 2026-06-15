@@ -1,0 +1,15 @@
+{
+  "status": "success",
+  "document_type": "Appointment",
+  "structured_data": {
+    "appointment_date": "ไม่พบ",
+    "appointment_time": "09:00-12:00",
+    "hospital_name": "ไม่พบ",
+    "doctor_name": "ไม่พบ",
+    "examination_room": "ไม่พบ",
+    "preparation_instruction": "ไม่พบ",
+    "other_lab_tests": "ไม่พบ",
+    "appointment_reason": "ติดต่ามอาการ Case Leiomyomล of uterus"
+  },
+  "error": null
+}

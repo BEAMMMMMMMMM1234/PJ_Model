@@ -1,0 +1,42 @@
+{
+  "image_name": "Appointment1.png",
+  "yolo": {
+    "box_count": 4
+  },
+  "ocr": {
+    "text_count": 8,
+    "sample_texts": [
+      "สิงทีต้องปฏิบัติตัวก่อนพบแพทย์",
+      "9",
+      "ซี",
+      "ดN",
+      "หมายเหตุ :",
+      "นัดติดต่ามอาการ Case Leiomyomล of uterus",
+      "ติดต่ามอาการ Case Leiomyomล of uterus",
+      "เวลา :09:00-12:00"
+    ]
+  },
+  "classification": {
+    "document_type": "Appointment",
+    "medicine_score": 0,
+    "appointment_score": 13
+  },
+  "extraction": {
+    "filled_fields": [
+      "appointment_time",
+      "appointment_reason"
+    ],
+    "missing_fields": [
+      "appointment_date",
+      "hospital_name",
+      "doctor_name",
+      "examination_room",
+      "preparation_instruction",
+      "other_lab_tests"
+    ],
+    "source": "debug/extraction"
+  },
+  "diagnosis": [],
+  "primary_stage": "OK",
+  "next_action": "pipeline ทำงานครบ ตรวจคุณภาพผลลัพธ์กับ ground truth"
+}

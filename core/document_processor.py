@@ -416,6 +416,11 @@ def process_document(image_path: str) -> dict[str, Any]:
 
     LOGGER.info("skip_full_image_ocr=%s", skip_full_image_ocr)
     LOGGER.info("primary_stage=%s", "REGION" if region_ocr.get("texts") else ("FULL_IMAGE" if full_ocr.get("texts") else "OCR"))
+    LOGGER.info(
+        "pre_merge full_image_text_count=%d region_text_count=%d",
+        len(full_ocr.get("texts", [])),
+        len(region_ocr.get("texts", [])),
+    )
 
     if not _is_fast_mode():
         _write_visual_debug_outputs(
@@ -428,6 +433,8 @@ def process_document(image_path: str) -> dict[str, Any]:
         )
 
     merged_ocr = merge_ocr_outputs(full_ocr, region_ocr)
+    LOGGER.info("post_merge merged_text_count=%d", len(merged_ocr.get("texts", [])))
+    LOGGER.info("post_merge merged_texts=%s", merged_ocr.get("texts", [])[:10])
     runtime_summary = _build_runtime_summary(yolo_boxes=yolo_boxes, merged_ocr=merged_ocr)
     debug_ocr_payload = _build_ocr_debug_payload(
         image_path=image_path,
@@ -442,6 +449,8 @@ def process_document(image_path: str) -> dict[str, Any]:
     LOGGER.info("merged raw_text=%s", merged_ocr["raw_text"])
     total_ocr_time = time.perf_counter() - total_ocr_start
     LOGGER.info("total_ocr_time=%.2fs", total_ocr_time)
+    LOGGER.info("before_classify raw_text_length=%d", len(merged_ocr["raw_text"]))
+    LOGGER.info("before_classify raw_text_preview=%s", merged_ocr["raw_text"][:500])
     classification = classify_document(merged_ocr["raw_text"], merged_ocr["texts"])
     runtime_summary = _build_runtime_summary(
         yolo_boxes=yolo_boxes,

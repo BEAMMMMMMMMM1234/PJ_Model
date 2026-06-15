@@ -246,6 +246,10 @@ def _log_region_result(region_index: int, mode: str, raw_result: Any, texts: lis
 def _parse_ocr_entries(raw_result: Any) -> tuple[list[dict[str, Any]], list[str]]:
     if isinstance(raw_result, Exception):
         return [], []
+    if isinstance(raw_result, (list, tuple)) and raw_result and isinstance(raw_result[0], dict):
+        first_item = raw_result[0]
+        if any(key in first_item for key in ("rec_texts", "texts", "rec_text", "text", "ocr_text", "transcription")):
+            return _parse_ocr_entries(first_item)
     if isinstance(raw_result, dict):
         text_items: list[Any] = []
         score_items: list[Any] | None = None
@@ -500,6 +504,13 @@ class PaddleTextReader:
             entry["source"] = source
         raw_text = clean_ocr_text("\n".join(texts))
         LOGGER.info(
+            "parsed_ocr_entries source=%s variant=%s parsed_text_count=%d parsed_texts=%s",
+            source,
+            variant,
+            len(texts),
+            texts[:5],
+        )
+        LOGGER.info(
             "OCR output source=%s variant=%s text_count=%d box_count=%d sample=%s",
             source,
             variant,
@@ -643,6 +654,12 @@ class PaddleTextReader:
                 if not fast_mode:
                     _write_raw_result_debug(f"region_{region_index}_pipeline_det_rec", pipeline_raw_result)
                 pipeline_entries, pipeline_texts = _parse_ocr_entries(pipeline_raw_result)
+                LOGGER.info(
+                    "region[%d] parsed_text_count=%d parsed_texts=%s",
+                    region_index,
+                    len(pipeline_texts),
+                    pipeline_texts[:5],
+                )
                 pipeline_elapsed = time.perf_counter() - pipeline_start
                 _log_region_result(region_index, "pipeline_det_rec", pipeline_raw_result, pipeline_texts, pipeline_elapsed)
                 region_attempts.append(
@@ -698,6 +715,12 @@ class PaddleTextReader:
                             parser_error = _exception_message(exc)
                             LOGGER.warning("region[%d] mode=parser_fallback error=%s", region_index, parser_error)
                         parser_entries, parser_texts = _parse_ocr_entries(parser_raw_result)
+                        LOGGER.info(
+                            "region[%d] parsed_text_count=%d parsed_texts=%s",
+                            region_index,
+                            len(parser_texts),
+                            parser_texts[:5],
+                        )
                         parser_elapsed = time.perf_counter() - parser_start
                         _log_region_result(
                             region_index,
@@ -787,6 +810,9 @@ class PaddleTextReader:
             len(texts),
             texts[:5],
         )
+        LOGGER.info("region_return texts=%s", texts[:10])
+        LOGGER.info("region_return boxes=%s", best_box if 'best_box' in locals() else [])
+        LOGGER.info("region_return text_count=%d", len(texts))
         LOGGER.info("region_text_count=%d", len(texts))
         LOGGER.info("primary_stage=%s", "OK" if len(texts) else "OCR")
         LOGGER.info("region_ocr_time=%.2fs", time.perf_counter() - start_total)
